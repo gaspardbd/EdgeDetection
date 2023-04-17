@@ -1,0 +1,25 @@
+#pragma once
+
+#include <Imagine/Images.h>
+#include "../tree.h"
+#include <iostream>
+using namespace Imagine;
+#include "tools.h"
+#include <math.h>
+
+float H(Image<byte> im, float mu); //slow H
+void init_H(Image<byte> im, std::vector<float>& v);
+float lower_bound(const std::vector<float>& v, float value);
+float new_lower_bound(const std::vector<float>& v, float value);
+float card(const std::vector<float> &v, float value);
+float H(std::vector<float> v, float mu, float card_min_grad);
+float min_grad(Image<byte> im);
+float min_grad(Image<byte> im, std::vector<LsPoint> courbe);
+float nfac(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, float card_min_grad);
+LsPoint operator-(LsPoint a, LsPoint b);
+float norme2(LsPoint a);
+double gammln(double xx);
+float betacf(float a, float b, float x);
+float betai(float x, float a, float b);
+float b_tilde(float n, float k, float p);
+float nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, float K, float card_min_grad);
