@@ -26,6 +26,7 @@
 #include <iostream>
 using namespace Imagine;
 
+//modifié depuis felix
 
 float H(Image<byte> im, float mu){ //slow H
     size_t numerateur   = 0;
