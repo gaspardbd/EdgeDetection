@@ -26,6 +26,7 @@
 #include <iostream>
 using namespace Imagine;
 
+
 //modifié depuis emilien
 
 float H(Image<byte> im, float mu){ //slow H
@@ -188,7 +189,7 @@ void DMM_MCB(Image<byte> im, float epsilon, bool display){
     }
     std::cout<<meaningful_shapes.size()<<std::endl;
 }
-
+//VIannaaaaaaaayyy
 
 #include <math.h>
 #define MAXIT 100
