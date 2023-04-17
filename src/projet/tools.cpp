@@ -246,3 +246,7 @@ float nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const s
     }
     return Nll*K*min_b;
 }
+
+float rs(const std::vector<LsPoint>& contour, float s){
+
+}

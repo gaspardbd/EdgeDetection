@@ -23,3 +23,4 @@ float betacf(float a, float b, float x);
 float betai(float x, float a, float b);
 float b_tilde(float n, float k, float p);
 float nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, float K, float card_min_grad);
+float rs(const std::vector<LsPoint>& contour, float s);

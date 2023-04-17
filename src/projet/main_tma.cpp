@@ -27,40 +27,6 @@
 #include "tools.h"
 using namespace Imagine;
 
-void DMM_MCB(Image<byte> im, float epsilon, bool display){
-    LsTree tree(im.data(), im.width(), im.height());
-    std::cout << "DMM-MCB en cours" << std::endl;
-    std::cout << "Shapes: " << tree.iNbShapes << std::endl;
-
-    std::vector<float> v;
-    init_H(im, v);
-    float min_grad_im = min_grad(im); //=0 ?
-    float card_min_grad = card(v, min_grad_im);
-
-
-    std::vector<LsShape> meaningful_shapes;
-    float current_nfa;
-
-    std::cout<<"meaningful shapes"<<std::endl;
-    for(int i=0; i<tree.iNbShapes; i++){
-        current_nfa = nfac(tree.shapes[i].contour, tree.iNbShapes, im, v, card_min_grad);
-        if(current_nfa<epsilon){ //meaningful curve
-            LsShape s = tree.shapes[i];
-            meaningful_shapes.push_back(tree.shapes[i]);
-            std::cout<<i<<" "<<current_nfa<<std::endl;
-
-            if(display){
-                Color col = (s.type==LsShape::INF) ? BLACK: BLACK; //? BLUE: RED;
-                std::vector<LsPoint>::iterator it, end=s.contour.end();
-                for(it=s.contour.begin(); it!=end; ++it)
-                    drawPoint(it->x, it->y, col);
-                noRefreshEnd();
-            }
-        }
-    }
-    std::cout<<meaningful_shapes.size()<<std::endl;
-}
-
 void TMA_MCB(Image<byte> im, float epsilon, int K, bool display){
     LsTree tree(im.data(), im.width(), im.height());
     std::cout << "TMA-MCB en cours" << std::endl;
@@ -104,13 +70,12 @@ int main(int argc, char* argv[]) {
     }
     openWindow(im.width()+1, im.height()+1);
     //display(im);
-    /*LsTree tree(im.data(), im.width(), im.height());
-    std::cout << "Shapes: " << tree.iNbShapes << std::endl;
-    int K=100;*/
+
+    int K=100;
     std::vector<float> v;
     init_H(im, v);
 
-    DMM_MCB(im, 10e-2, true);
+    TMA_MCB(im, 10e-2, K, true);
 
     endGraphics();
     return 0;

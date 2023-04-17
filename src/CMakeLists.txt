@@ -27,11 +27,11 @@ if(Imagine_FOUND)
   ImagineUseModules(boundaries Images)
   target_link_libraries(boundaries Shape)
 
-  add_executable(DMM-MCB projet/main.cpp projet/tools.h projet/tools.cpp)
+  add_executable(DMM-MCB projet/main_dmm.cpp projet/tools.h projet/tools.cpp)
   ImagineUseModules(DMM-MCB Images)
   target_link_libraries(DMM-MCB Shape)
 
-  add_executable(TMA-MCB projet/main.cpp projet/tools.h projet/tools.cpp)
+  add_executable(TMA-MCB projet/main_tma.cpp projet/tools.h projet/tools.cpp)
   ImagineUseModules(TMA-MCB Images)
   target_link_libraries(TMA-MCB Shape)
 endif()
