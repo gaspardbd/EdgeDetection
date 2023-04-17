@@ -28,6 +28,7 @@ using namespace Imagine;
 
 
 //modifié depuis emilien
+//seconde modification depuis emilien
 
 float H(Image<byte> im, float mu){ //slow H
     size_t numerateur   = 0;
