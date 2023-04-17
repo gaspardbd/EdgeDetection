@@ -27,7 +27,7 @@ if(Imagine_FOUND)
   ImagineUseModules(boundaries Images)
   target_link_libraries(boundaries Shape)
 
-  add_executable(projet projet/main.cpp)
+  add_executable(projet projet/main.cpp projet/critere.cpp projet/critere.h)
   ImagineUseModules(projet Images)
   target_link_libraries(projet Shape)
 endif()
