@@ -70,7 +70,6 @@ float card(const std::vector<float> &v, float value){
     return v.size()-new_lower_bound(v, value);
 }
 float H(std::vector<float> v, float mu, float card_min_grad){ //fast H
-    float a = card(v, mu);
     return card(v, mu)/card_min_grad;
 }
 
@@ -247,6 +246,42 @@ float nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const s
     return Nll*K*min_b;
 }
 
-float rs(const std::vector<LsPoint>& contour, float s){
+float fast_nfak(const std::vector<LsPoint>& contour, int Nll, const std::vector<float>& v, const std::vector<float>& mu, float K, float card_min_grad){
+    int   n   = contour.size(); //taille tableau=longueur chemin
+    int   l   = n;
 
+    float min_b = +INFINITY;
+    float temp_b;
+    for(int k=0; k<K and k<n; k++){
+        temp_b = b_tilde(l/2, k*l/(2*n), H(v, mu[k], card_min_grad));
+        if(temp_b < min_b){
+            min_b = temp_b;
+        }
+    }
+    return Nll*K*min_b;
+}
+
+float rs(const std::vector<LsPoint>& contour, float s, LsPoint x, int i){ //on dit ou on est sur la courbe
+    //a priori x=contour[i]
+    int l = contour.size();
+    if(2*s>l){
+        //std::cout<<"erreur taille!"<<std::endl;
+        return 0;
+    }
+    return std::max(i-s>=0 ? norme2(contour[i]-contour[i-s]) : -INFINITY, i+s<contour.size() ? norme2(contour[i]-contour[i+s]) : -INFINITY)/s;
+}
+void init_Hs(Image<byte> im, std::vector<float>& v, LsTree tree, int s){
+    std::vector<LsPoint> contour;
+    LsPoint x;
+    for(int k=0; k<tree.iNbShapes; k++){
+        contour = tree.shapes[k].contour;
+        for(int i=0; i<contour.size(); i++){
+            x = contour[i];
+            v.push_back(rs(contour, s, x, i));
+        }
+    }
+    std::sort(v.begin(), v.end());
+}
+float Hs(std::vector<float> w, float r, float card_min_rs){ //fast H
+    return card(w, r)/card_min_rs;
 }

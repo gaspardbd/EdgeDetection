@@ -23,4 +23,7 @@ float betacf(float a, float b, float x);
 float betai(float x, float a, float b);
 float b_tilde(float n, float k, float p);
 float nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, float K, float card_min_grad);
-float rs(const std::vector<LsPoint>& contour, float s);
+float fast_nfak(const std::vector<LsPoint>& contour, int Nll, const std::vector<float>& v, const std::vector<float>& mu, float K, float card_min_grad);
+float rs(const std::vector<LsPoint>& contour, float s, LsPoint x, int i);
+void init_Hs(Image<byte> im, std::vector<float>& v, LsTree tree, int s);
+float Hs(std::vector<float> w, float r, float card_min_rs);

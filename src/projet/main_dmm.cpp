@@ -50,7 +50,7 @@ void DMM_MCB(Image<byte> im, float epsilon, bool display){
             std::cout<<i<<" "<<current_nfa<<std::endl;
 
             if(display){
-                Color col = (s.type==LsShape::INF) ? BLACK: BLACK; //? BLUE: RED;
+                Color col = (s.type==LsShape::INF) ? BLUE: BLUE; //? BLUE: RED;
                 std::vector<LsPoint>::iterator it, end=s.contour.end();
                 for(it=s.contour.begin(); it!=end; ++it)
                     drawPoint(it->x, it->y, col);
@@ -73,11 +73,20 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     openWindow(im.width()+1, im.height()+1);
-    //display(im);
+    display(im);
     std::vector<float> v;
     init_H(im, v);
+    std::cout<<"initH terminé"<<std::endl;
+    //DMM_MCB(im, 10e-1, true);
 
-    DMM_MCB(im, 10e-2, true);
+    LsTree tree(im.data(), im.width(), im.height());
+    std::vector<float> w;
+    std::cout<<"initS debut"<<std::endl;
+    init_Hs(im, w, tree, 5);
+    std::cout<<"initS finit"<<std::endl;
+
+    float min_rs = w[0]; //=0 ?
+    float card_min_rs = card(w, min_rs);
 
     endGraphics();
     return 0;
