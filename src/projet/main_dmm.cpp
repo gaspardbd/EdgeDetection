@@ -79,14 +79,119 @@ int main(int argc, char* argv[]) {
     std::cout<<"initH terminé"<<std::endl;
     //DMM_MCB(im, 10e-1, true);
 
-    LsTree tree(im.data(), im.width(), im.height());
-    std::vector<float> w;
+
+
+
+    /*std::vector<float> w;
     std::cout<<"initS debut"<<std::endl;
-    init_Hs(im, w, tree, 5);
+    init_Hs(im, w, 5);
     std::cout<<"initS finit"<<std::endl;
 
-    float min_rs = w[0]; //=0 ?
-    float card_min_rs = card(w, min_rs);
+    float min_grad_im   = v[0]; //=0 ?
+    float card_min_grad = card(v, min_grad_im);
+
+    float min_grad_rs   = w[0]; //=0 ?
+    float card_min_rs   = card(w, min_grad_rs);
+
+    LsTree tree(im.data(), im.width(), im.height());
+    std::cout<<"nb shapes: "<<tree.iNbShapes<<std::endl;
+    float temp_nfa;
+    for(int i=0; i<tree.iNbShapes; i++){
+       temp_nfa = NFA_R(tree.shapes[i].contour, tree.iNbShapes, im, w, 5, card_min_rs);
+       if(temp_nfa<1){
+           std::cout<<i<<" "<<temp_nfa<<std::endl;
+       }
+    }*/
+
+    int to_plot[] = {0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            20,
+            21,
+            6356,
+            6359,
+            6360,
+            6361,
+            6365,
+            6368,
+            6371,
+            6372,
+            6374,
+            6375,
+            6377,
+            6378,
+            6379,
+            6381,
+            6382,
+            6383,
+            6384,
+            6385,
+            6386,
+            6387,
+            6390,
+            6391,
+            6392,
+            6407,
+            6408,
+            6409,
+            6410,
+            6411,
+            6412,
+            6413,
+            6414,
+            6415,
+            6416,
+            6417,
+            6418,
+            6419,
+            6420,
+            6423,
+            14259,
+            14265,
+            14290,
+            14291,
+            15002,
+            15004,
+            15006,
+            15007,
+            15073,
+            15074,
+            15075,
+            15078,
+            15079,
+            15081,
+            15086,
+            15157,
+            15161,
+            15167,
+            15184,
+            17045};
+
+    LsTree tree(im.data(), im.width(), im.height());
+    for(int i=0; i<78; i++){
+        LsShape s = tree.shapes[i];
+        Color col = (s.type==LsShape::INF) ? BLUE: BLUE; //? BLUE: RED;
+        std::vector<LsPoint>::iterator it, end=s.contour.end();
+        for(it=s.contour.begin(); it!=end; ++it)
+            drawPoint(it->x, it->y, col);
+        noRefreshEnd();
+    }
+
 
     endGraphics();
     return 0;

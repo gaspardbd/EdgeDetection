@@ -10,7 +10,7 @@ using namespace Imagine;
 
 
 
-float H(Image<byte> im, float mu){ //slow H
+float H_c(Image<byte> im, float mu){ //slow H
     size_t numerateur   = 0;
     size_t denominateur = 0;
 
@@ -69,7 +69,7 @@ float new_lower_bound(const std::vector<float>& v, float value) {
 float card(const std::vector<float> &v, float value){
     return v.size()-new_lower_bound(v, value);
 }
-float H(std::vector<float> v, float mu, float card_min_grad){ //fast H
+float H_c(std::vector<float> v, float mu, float card_min_grad){ //fast H
     return card(v, mu)/card_min_grad;
 }
 
@@ -123,7 +123,7 @@ float min_grad(Image<byte> im, std::vector<LsPoint> courbe){ //trouve le minimum
 float nfac(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, float card_min_grad){
     int   l   = contour.size();
     float min = min_grad(im, contour);
-    float Hc  = H(v, min, card_min_grad);
+    float Hc  = H_c(v, min, card_min_grad);
 
     return Nll * pow(Hc, l/2);
 }
@@ -238,7 +238,7 @@ float nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const s
     float min_b = +INFINITY;
     float temp_b;
     for(int k=0; k<K and k<n; k++){
-        temp_b = b_tilde(l/2, k*l/(2*n), H(v, mu[k], card_min_grad));
+        temp_b = b_tilde(l/2, k*l/(2*n), H_c(v, mu[k], card_min_grad));
         if(temp_b < min_b){
             min_b = temp_b;
         }
@@ -253,7 +253,7 @@ float fast_nfak(const std::vector<LsPoint>& contour, int Nll, const std::vector<
     float min_b = +INFINITY;
     float temp_b;
     for(int k=0; k<K and k<n; k++){
-        temp_b = b_tilde(l/2, k*l/(2*n), H(v, mu[k], card_min_grad));
+        temp_b = b_tilde(l/2, k*l/(2*n), H_c(v, mu[k], card_min_grad));
         if(temp_b < min_b){
             min_b = temp_b;
         }
@@ -268,9 +268,10 @@ float rs(const std::vector<LsPoint>& contour, float s, LsPoint x, int i){ //on d
         //std::cout<<"erreur taille!"<<std::endl;
         return 0;
     }
-    return std::max(i-s>=0 ? norme2(contour[i]-contour[i-s]) : -INFINITY, i+s<contour.size() ? norme2(contour[i]-contour[i+s]) : -INFINITY)/s;
+    return std::max( i-s>=0             ? norme2(contour[i]-contour[i-s]) : -INFINITY,
+                     i+s<contour.size() ? norme2(contour[i]-contour[i+s]) : -INFINITY)/s;
 }
-void init_Hs(Image<byte> im, std::vector<float>& v, LsTree tree, int s){
+void init_Hs(Image<byte> im, std::vector<float>& v, LsTree tree, int s){//casse tree ?????
     std::vector<LsPoint> contour;
     LsPoint x;
     for(int k=0; k<tree.iNbShapes; k++){
@@ -282,6 +283,51 @@ void init_Hs(Image<byte> im, std::vector<float>& v, LsTree tree, int s){
     }
     std::sort(v.begin(), v.end());
 }
-float Hs(std::vector<float> w, float r, float card_min_rs){ //fast H
+void init_Hs(Image<byte> im, std::vector<float>& v, int s){//variante qui casse pas tree ?????
+    LsTree tree(im.data(), im.width(), im.height());
+    std::vector<LsPoint> contour;
+    LsPoint x;
+    for(int k=0; k<tree.iNbShapes; k++){
+        contour = tree.shapes[k].contour;
+        for(int i=0; i<contour.size(); i++){
+            x = contour[i];
+            v.push_back(rs(contour, s, x, i));
+        }
+    }
+    std::sort(v.begin(), v.end());
+}
+float H_s(std::vector<float> w, float r, float card_min_rs){ //fast H
     return card(w, r)/card_min_rs;
+}
+
+float mu(Image<byte> im, std::vector<LsPoint> courbe){
+    return min_grad(im, courbe);
+}
+
+float rho(Image<byte> im, std::vector<LsPoint> courbe, float s){
+    float min_rs = +INFINITY;
+    float temp;
+
+    for(int i=0; i<courbe.size(); i++){
+        temp = rs(courbe, s, {courbe[i].x, courbe[i].y}, i);
+        if(temp < min_rs){
+            min_rs = temp;
+        }
+    }
+
+    return min_rs;
+}
+
+float NFA_R(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& w, float s, float card_min_rs){
+    float my_rho = rho(im, contour, s);
+    float l      = contour.size();
+    return Nll*pow(H_c(w, my_rho, card_min_rs), l/(2*s));
+}
+
+float NFA_CR(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, const std::vector<float>& w, float s, float card_min_grad, float card_min_rs){ //definition (15)
+    float my_rho = rho(im, contour, s);
+    float my_mu  = mu(im, contour);
+    float l      = contour.size();
+    return Nll*std::max(pow(H_c(v, my_mu, card_min_grad), l/2 ),
+                        pow(H_s(w, my_rho, card_min_rs) , l/s));
 }
