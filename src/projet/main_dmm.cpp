@@ -61,10 +61,6 @@ using namespace Imagine;
     std::cout<<meaningful_shapes.size()<<std::endl;
 }*/
 
-#include <vector>
-#include <algorithm>
-#include <cmath>
-
 double gradient_magnitude(Image<byte>& im, const Coords<2> p){
     FVector<float, 2> grad = gradient(im, p);
     return pow(pow(grad.x(), 2) + pow(grad.y(), 2), 1.0/2.0);
@@ -90,63 +86,11 @@ Image<double> cumsum(Image<double> hist){
     return hist;
 }
 
-// Compute the ε-meaningful boundaries in image u
-std::vector< std::vector<LsPoint> > compute_epsilon_meaningful_boundaries(Image<byte> u, double epsilon, LsTree tree) {
-    std::vector< std::vector<LsPoint> > Sres;  // Initialize the set of meaningful boundaries to be empty
-    int Nll = tree.iNbShapes;  // Compute the number of leaves in the FLST tree
-    Image<float> u_gradient_magnitude;
-    u_gradient_magnitude = im_gradient_magnitude(u);
-
-
-
-    // Compute the tail histogram of the gradient magnitude
-    Image<double> hist(1, 100);
-    hist.fill(0);
-    for (int x = 0; x < u.width(); x++) {
-        for (int y = 0; y < u.height(); y++) {
-            int bin = (int)std::min(99.0, std::max(0.0, u_gradient_magnitude(x, y) / 2.55));
-            hist(0, bin)++;
-        }
-    }
-    hist = cumsum(hist);
-
-    // Iterate over all closed curves in the FLST tree
-    for (int i = 0; i < Nll; i++) {
-
-        // Compute the length of the curve
-        double l = tree.shapes[i].contour.size();
-        // Compute the minimum gradient magnitude over all points in the curve
-        double min_gradient_magnitude = 255;
-
-        for (int j = 0; j < l; j++) {
-            int x = tree.shapes[i].contour[j].x;
-            int y = tree.shapes[i].contour[j].y;
-            if(x>=u.width() or y>=u.height()){
-                continue;
-            }
-            double gradient_magnitude_at_point = gradient_magnitude(u, {x, y});
-            min_gradient_magnitude = std::min(min_gradient_magnitude, gradient_magnitude_at_point);
-        }
-
-
-        // Compute the normalized false alarm rate for the curve
-        double nfaC = (double)Nll * pow((hist({0, 99})-hist({0, (int)std::min(99.0, min_gradient_magnitude/2.55)}))/hist({0, 99}), l/2.0);
-        // If the normalized false alarm rate is less than the threshold epsilon, then add the curve to the set of meaningful boundaries
-
-        if (nfaC < epsilon and nfaC >0) {
-            Sres.push_back(tree.shapes[i].contour);
-
-        }
-    }
-
-    return Sres;
-}
-
 float new_H_c(float mu, Image<double>& hist){
     return ( hist({0, 360}) - hist({0, (int)mu}) )/ ( hist({0, 360}) - hist({0, 0}) );
 }
 
-std::vector< std::vector<LsPoint> > new_compute_epsilon_meaningful_boundaries(Image<byte> u, double epsilon, LsTree tree) {
+std::vector< std::vector<LsPoint> > DMM(Image<byte> u, double epsilon, LsTree tree) {
     std::vector< std::vector<LsPoint> > Sres;  // Initialize the set of meaningful boundaries to be empty
     int Nll = tree.iNbShapes;  // Compute the number of leaves in the FLST tree
     Image<float> u_gradient_magnitude;
@@ -173,7 +117,7 @@ std::vector< std::vector<LsPoint> > new_compute_epsilon_meaningful_boundaries(Im
         // Compute the length of the curve
         double l = tree.shapes[i].contour.size();
         // Compute the minimum gradient magnitude over all points in the curve
-        double min_gradient_magnitude = 255;
+        double min_gradient_magnitude = 360;
 
         for (int j = 0; j < l; j++) {
             int x = tree.shapes[i].contour[j].x;
@@ -198,6 +142,82 @@ std::vector< std::vector<LsPoint> > new_compute_epsilon_meaningful_boundaries(Im
 
     return Sres;
 }
+
+float TMA_NFA(double l, int K, Image<double>& hist, int Nll, std::vector<float> muK){
+    float min_beta = +INFINITY;
+    float temp_beta;
+    for(int k=0; k<K; k++){
+        temp_beta = b_tilde(l/2, k/2, new_H_c(muK[k], hist));
+        min_beta = std::min(min_beta, temp_beta);
+    }
+    return Nll*min_beta;
+}
+
+
+std::vector< std::vector<LsPoint> > TMA(Image<byte> u, double epsilon, LsTree tree, int K) {
+    std::vector< std::vector<LsPoint> > Sres;  // Initialize the set of meaningful boundaries to be empty
+    int Nll = tree.iNbShapes;  // Compute the number of leaves in the FLST tree
+    Image<float> u_gradient_magnitude;
+    u_gradient_magnitude = im_gradient_magnitude(u);
+
+    // Compute the tail histogram of the gradient magnitude
+    Image<double> hist(1, 361);
+    hist.fill(0);
+    for (int x = 0; x < u.width(); x++) {
+        for (int y = 0; y < u.height(); y++) {
+            int bin = (int)u_gradient_magnitude({x, y});
+            hist(0, bin)++;
+        }
+    }
+    float cumul = 0;
+    for(int i=0; i<361; i++){
+        cumul += hist({0, i});
+        hist(0, i) = cumul;
+    }
+
+    // Iterate over all closed curves in the FLST tree
+    for (int i = 0; i < Nll; i++) {
+        // Compute the length of the curve
+        double l = tree.shapes[i].contour.size();
+
+        if(l<K){
+            continue;
+        }
+
+        std::vector<float> muK;
+        std::vector<float> mu_all;
+        for(int j=0; j<l; j++){
+            int x = tree.shapes[i].contour[j].x;
+            int y = tree.shapes[i].contour[j].y;
+            if(x>=u.width() or y>=u.height()){
+                continue;
+            }
+            double gradient_magnitude_at_point = gradient_magnitude(u, {x, y});
+            if(gradient_magnitude_at_point>0){
+                mu_all.push_back(gradient_magnitude_at_point);
+            }
+        }
+
+        if(mu_all.size()<K){
+            continue;
+        }
+        std::sort(mu_all.begin(), mu_all.end());
+        for(int j=0; j<K; j++){
+            muK.push_back(mu_all[j]);
+        }
+
+        float nfaK = TMA_NFA(l, K, hist, Nll, muK);
+        std::cout<<nfaK<<std::endl;
+
+        if (nfaK < epsilon and nfaK > 0) {
+            Sres.push_back(tree.shapes[i].contour);
+        }
+    }
+
+    return Sres;
+}
+
+
 
 
 void display_shapes(std::vector< std::vector<LsPoint> >& Sres){
@@ -226,55 +246,12 @@ int main(int argc, char* argv[]) {
 
     std::cout<<"go"<<std::endl;
     LsTree tree(im.data(), im.width(), im.height());
-    std::vector< std::vector<LsPoint> > res = new_compute_epsilon_meaningful_boundaries(im, 1e-50, tree);
+    std::vector< std::vector<LsPoint> > res = TMA(im, 1e+4, tree, 10);
     std::cout<<"terminé"<<std::endl;
     std::cout<<"meaningful shapes: "<<res.size()<<std::endl;
     std::cout<<"i print"<<std::endl;
     display_shapes(res);
     std::cout<<"i finish"<<std::endl;
-
-
-
-    //display(im);
-    /*std::vector<float> v;
-    init_H(im, v);
-    std::cout<<"initH terminé"<<std::endl;
-    DMM_MCB(im, 1e-30, true);*/
-
-    /*
-    //first version
-    std::vector<float> v;
-    init_H(im, v);
-    float min_grad_im = v[0]; //=0 ?
-    float card_min_grad = card(v, min_grad_im);
-
-    //second version
-    Image<float> u_gradient_magnitude;
-    u_gradient_magnitude = im_gradient_magnitude(im);
-    Image<double> hist(1, 361);
-    hist.fill(0);
-    for (int x = 0; x < im.width(); x++) {
-        for (int y = 0; y < im.height(); y++) {
-            int bin = (int)u_gradient_magnitude({x, y});
-            hist(0, bin)++;
-        }
-    }
-    float cumul = 0;
-    Image<double> new_hist(1, 360);
-    for(int i=0; i<361; i++){
-        cumul += hist({0, i});
-        hist(0, i) = cumul;
-    }
-    for(int i=1; i<361; i++){
-        cumul += hist({0, i});
-        new_hist(0, i-1) = cumul;
-    }
-
-    //test
-    float mu=200;
-    std::cout<<H_c(v, mu, card_min_grad)<<std::endl;
-    std::cout<<( hist({0, 360}) - hist({0, (int)mu}) )/ ( hist({0, 360}) - hist({0, 0}) )<<std::endl;
-    */
 
 
     endGraphics();
