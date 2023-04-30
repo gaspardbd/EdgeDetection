@@ -34,75 +34,17 @@ void TMA_MCB(Image<byte> im, float epsilon, int K, bool display){
 
     std::vector<float> v;
     init_H(im, v);
-    float min_grad_im = min_grad(im); //=0 ?
+    float min_grad_im = v[0];
     float card_min_grad = card(v, min_grad_im);
 
     std::vector<LsShape> meaningful_shapes;
 
     for(int i=0; i<tree.iNbShapes; i++){
         float my_nfak = nfak(tree.shapes[i].contour, tree.iNbShapes, im, v, K, card_min_grad);
-        std::cout<<i<<" "<<my_nfak<<std::endl;
         if(my_nfak<epsilon){ //meaningful curve
             LsShape s = tree.shapes[i];
             meaningful_shapes.push_back(tree.shapes[i]);
-
-            if(display){
-                Color col = (s.type==LsShape::INF) ? BLACK : BLACK;
-                std::vector<LsPoint>::iterator it, end=s.contour.end();
-                for(it=s.contour.begin(); it!=end; ++it)
-                    drawPoint(it->x, it->y, col);
-                noRefreshEnd();
-            }
-        }
-    }
-    std::cout<<meaningful_shapes.size()<<std::endl;
-}
-
-
-void fast_TMA_MCB(Image<byte> im, float epsilon, int K, bool display){
-    LsTree tree(im.data(), im.width(), im.height());
-    std::cout << "TMA-MCB en cours" << std::endl;
-    std::cout << "Shapes: " << tree.iNbShapes << std::endl;
-
-    std::vector<float> v;
-    init_H(im, v);
-    float min_grad_im = min_grad(im); //=0 ?
-    float card_min_grad = card(v, min_grad_im);
-
-
-    std::cout<<"debut du tri - grand_mu"<<std::endl;
-    std::vector< std::vector<float> > grand_mu;
-    FVector<float, 2> grad;
-    std::vector<LsPoint> contour;
-    int l, x, y;
-    for(int i=0; i<tree.iNbShapes; i++){
-        std::vector<float> mu;
-
-        contour = tree.shapes[i].contour;
-        l       = contour.size();
-        for(int i=0; i<l; i++){
-            x = contour[i].x;
-            y = contour[i].y;
-            if(x < im.width() and y < im.height()){
-                grad = gradient(im, {x, y});
-            }else{
-                grad = {0.0, 0.0};
-            }
-            mu.push_back(sqrt(pow(grad.x(), 2)+pow(grad.y(), 2)));
-        }
-        std::sort(mu.begin(), mu.end());
-        grand_mu.push_back(mu);
-    }
-    std::cout<<"fin du tri - grand_mu"<<std::endl;
-
-    std::vector<LsShape> meaningful_shapes;
-
-    for(int i=0; i<tree.iNbShapes; i++){
-        float my_nfak = fast_nfak(tree.shapes[i].contour, tree.iNbShapes, v, grand_mu[i], K, card_min_grad);
-        std::cout<<i<<" "<<my_nfak<<std::endl;
-        if(my_nfak<epsilon){ //meaningful curve
-            LsShape s = tree.shapes[i];
-            meaningful_shapes.push_back(tree.shapes[i]);
+            std::cout<<i<<" "<<my_nfak<<std::endl;
 
             if(display){
                 Color col = (s.type==LsShape::INF) ? BLACK : BLACK;
@@ -133,7 +75,7 @@ int main(int argc, char* argv[]) {
     std::vector<float> v;
     init_H(im, v);
 
-    TMA_MCB(im, 10e-2, K, true);
+    TMA_MCB(im, 1e-50, K, true);
 
     endGraphics();
     return 0;
