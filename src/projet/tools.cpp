@@ -156,9 +156,9 @@ double gammln(double xx)
     return -tmp+log(2.5066282746310005*ser/x);
 }
 
-float betacf(float a, float b, float x){
+double betacf(float a, float b, float x){
     int m,m2;
-    float aa,c,d,del,h,qab,qam,qap;
+    double aa,c,d,del,h,qab,qam,qap;
     qab=a+b;
     qap=a+1.0;
     qam=a-1.0;
@@ -192,8 +192,8 @@ float betacf(float a, float b, float x){
     return h;
 }
 
-float betai(float x, float a, float b){
-    float bt;
+double betai(float x, float a, float b){
+    double bt;
     if(x<0.0 || x>1.0){
         std::cout<<"x "<<x<<std::endl;
         std::cout<<"bad x in routine betai"<<std::endl;
@@ -210,8 +210,10 @@ float betai(float x, float a, float b){
     }
 }
 
-float b_tilde(float n, float k, float p){
-    float res = betai(p, k, n-k+1);
+//b_tilde(l/2, k/2, new_H_c(muK[k], hist));
+double b_tilde(float n, float k, float p){
+    //std::cout<<"p: "<<p<<"; k: "<<k<<"; n-k+1: "<<n-k+1<<std::endl;
+    double res = betai(p, k, n-k+1);
     return res;
 }
 

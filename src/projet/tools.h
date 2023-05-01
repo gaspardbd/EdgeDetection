@@ -19,9 +19,9 @@ float nfac(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const s
 LsPoint operator-(LsPoint a, LsPoint b);
 float norme2(LsPoint a);
 double gammln(double xx);
-float betacf(float a, float b, float x);
-float betai(float x, float a, float b);
-float b_tilde(float n, float k, float p);
+double betacf(float a, float b, float x);
+double betai(float x, float a, float b);
+double b_tilde(float n, float k, float p);
 float nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, float K, float card_min_grad);
 float fast_nfak(const std::vector<LsPoint>& contour, int Nll, const std::vector<float>& v, const std::vector<float>& mu, float K, float card_min_grad);
 float rs(const std::vector<LsPoint>& contour, float s, LsPoint x, int i);

@@ -27,6 +27,7 @@
 #include "tools.h"
 using namespace Imagine;
 
+
 /*void DMM_MCB(Image<byte> im, float epsilon, bool display){
     LsTree tree(im.data(), im.width(), im.height());
     std::cout << "DMM-MCB en cours" << std::endl;
@@ -134,7 +135,7 @@ std::vector< std::vector<LsPoint> > DMM(Image<byte> u, double epsilon, LsTree tr
         double nfaC = (double)Nll * pow(new_H_c((int) min_gradient_magnitude, hist), l/2.0);
         // If the normalized false alarm rate is less than the threshold epsilon, then add the curve to the set of meaningful boundaries
 
-        if (nfaC < epsilon and nfaC >0) {
+        if (nfaC < epsilon) {
             Sres.push_back(tree.shapes[i].contour);
 
         }
@@ -144,18 +145,43 @@ std::vector< std::vector<LsPoint> > DMM(Image<byte> u, double epsilon, LsTree tr
 }
 
 float TMA_NFA(double l, int K, Image<double>& hist, int Nll, std::vector<float> muK){
-    float min_beta = +INFINITY;
-    float temp_beta;
+    double min_beta = +INFINITY;
+    double temp_beta;
     for(int k=0; k<K; k++){
+        std::cout<<"l/2: "<<l/2<<" ; k/2: "<<k/2<<" ;hc :"<<new_H_c(muK[k], hist)<<std::endl;
         temp_beta = b_tilde(l/2, k/2, new_H_c(muK[k], hist));
+        std::cout<<temp_beta<<std::endl;
         min_beta = std::min(min_beta, temp_beta);
     }
     return Nll*min_beta;
 }
 
+bool is_contained(const LsShape& container, const LsShape& contained) {
+    if (container.child == nullptr) {
+        // container is a leaf node, so it cannot contain any other shape
+        return false;
+    } else if (container.child == &contained) {
+        // contained is the direct child of container
+        return true;
+    } else {
+        // recursively check if any of the children of container contain contained
+        LsShape* child = container.child;
+        while (child != nullptr) {
+            if (is_contained(*child, contained)) {
+                return true;
+            }
+            child = child->child;
+        }
+        return false;
+    }
+}
+
+
 
 std::vector< std::vector<LsPoint> > TMA(Image<byte> u, double epsilon, LsTree tree, int K) {
-    std::vector< std::vector<LsPoint> > Sres;  // Initialize the set of meaningful boundaries to be empty
+    std::vector< LsShape > Sres;
+    std::vector< std::vector<LsPoint> > Smax;
+
     int Nll = tree.iNbShapes;  // Compute the number of leaves in the FLST tree
     Image<float> u_gradient_magnitude;
     u_gradient_magnitude = im_gradient_magnitude(u);
@@ -169,8 +195,8 @@ std::vector< std::vector<LsPoint> > TMA(Image<byte> u, double epsilon, LsTree tr
             hist(0, bin)++;
         }
     }
-    float cumul = 0;
-    for(int i=0; i<361; i++){
+    double cumul = 0;
+    for (int i = 0; i < 361; i++) {
         cumul += hist({0, i});
         hist(0, i) = cumul;
     }
@@ -209,12 +235,28 @@ std::vector< std::vector<LsPoint> > TMA(Image<byte> u, double epsilon, LsTree tr
         float nfaK = TMA_NFA(l, K, hist, Nll, muK);
         std::cout<<nfaK<<std::endl;
 
-        if (nfaK < epsilon and nfaK > 0) {
-            Sres.push_back(tree.shapes[i].contour);
+        if (nfaK < epsilon) {
+            // Add the curve to the set of meaningful boundaries
+            Sres.push_back(tree.shapes[i]);
+
+            // Check if the curve is a maximal boundary
+            bool is_maximal = true;
+            for (int j = 0; j < Sres.size(); j++) {
+
+                if (is_contained(Sres[j], tree.shapes[i])) {
+                    is_maximal = false;
+                    break;
+                }
+            }
+
+            if (is_maximal) {
+                // Add the curve to the set of maximal boundaries
+                Smax.push_back(tree.shapes[i].contour);
+            }
         }
     }
 
-    return Sres;
+    return Smax;
 }
 
 
@@ -241,17 +283,101 @@ int main(int argc, char* argv[]) {
         std::cerr << "Error loading image " << argv[1] << std::endl;
         return 1;
     }
-    openWindow(im.width()+1, im.height()+1);
-    std::cout<<im.width()<<" "<<im.height()<<std::endl;
+    //openWindow(im.width()+1, im.height()+1);
+    //std::cout<<im.width()<<" "<<im.height()<<std::endl;
 
-    std::cout<<"go"<<std::endl;
     LsTree tree(im.data(), im.width(), im.height());
-    std::vector< std::vector<LsPoint> > res = TMA(im, 1e+4, tree, 10);
+    /*std::cout<<"go"<<std::endl;
+    std::vector< std::vector<LsPoint> > res = TMA(im, 1e-4, tree, 10);
     std::cout<<"terminé"<<std::endl;
     std::cout<<"meaningful shapes: "<<res.size()<<std::endl;
     std::cout<<"i print"<<std::endl;
     display_shapes(res);
-    std::cout<<"i finish"<<std::endl;
+    std::cout<<"i finish"<<std::endl;*/
+
+
+
+    /*Image<float> u_gradient_magnitude = im_gradient_magnitude(im);
+    // Compute the tail histogram of the gradient magnitude
+    Image<double> hist(1, 361);
+    hist.fill(0);
+    for (int x = 0; x < im.width(); x++) {
+        for (int y = 0; y < im.height(); y++) {
+            int bin = (int)u_gradient_magnitude({x, y});
+            hist(0, bin)++;
+        }
+    }
+    float cumul = 0;
+    for(int i=0; i<361; i++){
+        cumul += hist({0, i});
+        hist(0, i) = cumul;
+    }
+    double Nll = tree.iNbShapes;
+    for(int i=0; i<tree.iNbShapes; i++){
+        double l = tree.shapes[i].contour.size();
+        double min_gradient_magnitude = 360;
+
+        for (int j = 0; j < l; j++) {
+            int x = tree.shapes[i].contour[j].x;
+            int y = tree.shapes[i].contour[j].y;
+            if(x>=im.width() or y>=im.height()){
+                continue;
+            }
+            double gradient_magnitude_at_point = gradient_magnitude(im, {x, y});
+            min_gradient_magnitude = std::min(min_gradient_magnitude, gradient_magnitude_at_point);
+        }
+        double nfaC = (double)Nll * pow(new_H_c((int) min_gradient_magnitude, hist), l/2.0);
+
+        if(nfaC<1e-10 and nfaC>0){
+            std::cout<<i<<std::endl;
+            std::cout<<nfaC<<std::endl;
+            break;
+        }
+    }*/
+
+    int i_choice = 6418;
+    std::cout<<tree.shapes[i_choice].contour.size()<<std::endl;
+
+    int Nll = tree.iNbShapes;  // Compute the number of leaves in the FLST tree
+    Image<float> u_gradient_magnitude;
+    u_gradient_magnitude = im_gradient_magnitude(im);
+
+    // Compute the tail histogram of the gradient magnitude
+    Image<double> hist(1, 361);
+    hist.fill(0);
+    for (int x = 0; x < im.width(); x++) {
+        for (int y = 0; y < im.height(); y++) {
+            int bin = (int)u_gradient_magnitude({x, y});
+            hist(0, bin)++;
+        }
+    }
+    double cumul = 0;
+    for (int i = 0; i < 361; i++) {
+        cumul += hist({0, i});
+        hist(0, i) = cumul;
+    }
+    double l = tree.shapes[i_choice].contour.size();
+
+    std::vector<float> muK;
+    std::vector<float> mu_all;
+    for(int j=0; j<l; j++){
+        int x = tree.shapes[i_choice].contour[j].x;
+        int y = tree.shapes[i_choice].contour[j].y;
+        if(x>=im.width() or y>=im.height()){
+            continue;
+        }
+        double gradient_magnitude_at_point = gradient_magnitude(im, {x, y});
+        if(gradient_magnitude_at_point>0){
+            mu_all.push_back(gradient_magnitude_at_point);
+        }
+    }
+
+    std::sort(mu_all.begin(), mu_all.end());
+    for(int j=0; j<100; j++){
+        muK.push_back(mu_all[j]);
+    }
+
+    std::cout<<TMA_NFA(l, 100, hist, Nll, muK)<<std::endl;
 
 
     endGraphics();
