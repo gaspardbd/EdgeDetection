@@ -270,42 +270,10 @@ float rs(const std::vector<LsPoint>& contour, float s, LsPoint x, int i){ //on d
         //std::cout<<"erreur taille!"<<std::endl;
         return 0;
     }
-    return std::max( i-s>=0             ? norme2(contour[i]-contour[i-s]) : -INFINITY,
-                     i+s<contour.size() ? norme2(contour[i]-contour[i+s]) : -INFINITY)/s;
-}
-void init_Hs(Image<byte> im, std::vector<float>& v, LsTree tree, int s){//casse tree ?????
-    std::vector<LsPoint> contour;
-    LsPoint x;
-    for(int k=0; k<tree.iNbShapes; k++){
-        contour = tree.shapes[k].contour;
-        for(int i=0; i<contour.size(); i++){
-            x = contour[i];
-            v.push_back(rs(contour, s, x, i));
-        }
-    }
-    std::sort(v.begin(), v.end());
-}
-void init_Hs(Image<byte> im, std::vector<float>& v, int s){//variante qui casse pas tree ?????
-    LsTree tree(im.data(), im.width(), im.height());
-    std::vector<LsPoint> contour;
-    LsPoint x;
-    for(int k=0; k<tree.iNbShapes; k++){
-        contour = tree.shapes[k].contour;
-        for(int i=0; i<contour.size(); i++){
-            x = contour[i];
-            v.push_back(rs(contour, s, x, i));
-        }
-    }
-    std::sort(v.begin(), v.end());
-}
-float H_s(std::vector<float> w, float r, float card_min_rs){ //fast H
-    return card(w, r)/card_min_rs;
-}
+    return std::max( i-s>=0             ? norme2(contour[i]-contour[i-s]) : norme2(contour[i]-contour[contour.size()+ i-s]),
+                     i+s<contour.size() ? norme2(contour[i]-contour[i+s]) : norme2(contour[i]-contour[i+s -contour.size()]))/s;
 
-float mu(Image<byte> im, std::vector<LsPoint> courbe){
-    return min_grad(im, courbe);
 }
-
 float rho(Image<byte> im, std::vector<LsPoint> courbe, float s){
     float min_rs = +INFINITY;
     float temp;
@@ -320,7 +288,7 @@ float rho(Image<byte> im, std::vector<LsPoint> courbe, float s){
     return min_rs;
 }
 
-float NFA_R(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& w, float s, float card_min_rs){
+/*float NFA_R(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& w, float s, float card_min_rs){
     float my_rho = rho(im, contour, s);
     float l      = contour.size();
     return Nll*pow(H_c(w, my_rho, card_min_rs), l/(2*s));
@@ -332,4 +300,4 @@ float NFA_CR(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const
     float l      = contour.size();
     return Nll*std::max(pow(H_c(v, my_mu, card_min_grad), l/2 ),
                         pow(H_s(w, my_rho, card_min_rs) , l/s));
-}
+}*/

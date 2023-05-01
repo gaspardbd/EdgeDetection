@@ -25,8 +25,5 @@ double b_tilde(float n, float k, float p);
 float nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, float K, float card_min_grad);
 float fast_nfak(const std::vector<LsPoint>& contour, int Nll, const std::vector<float>& v, const std::vector<float>& mu, float K, float card_min_grad);
 float rs(const std::vector<LsPoint>& contour, float s, LsPoint x, int i);
-void init_Hs(Image<byte> im, std::vector<float>& v, LsTree tree, int s);
-void init_Hs(Image<byte> im, std::vector<float>& v, int s);
-float H_s(std::vector<float> w, float r, float card_min_rs);
 float NFA_R(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& w, float s, float card_min_rs);
 float NFA_CR(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, const std::vector<float>& w, float s, float card_min_grad, float card_min_rs);

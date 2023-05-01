@@ -27,7 +27,7 @@ if(Imagine_FOUND)
   ImagineUseModules(boundaries Images)
   target_link_libraries(boundaries Shape)
 
-  add_executable(DMM-MCB projet/main_dmm.cpp projet/tools.h projet/tools.cpp)
+  add_executable(DMM-MCB projet/main_dmm.cpp projet/tools.h projet/tools.cpp projet/tools_dmm.h projet/tools_dmm.cpp)
   ImagineUseModules(DMM-MCB Images)
   target_link_libraries(DMM-MCB Shape)
 
