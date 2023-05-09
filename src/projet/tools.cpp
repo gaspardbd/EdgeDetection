@@ -288,6 +288,7 @@ float rho(Image<byte> im, std::vector<LsPoint> courbe, float s){
     return min_rs;
 }
 
+
 /*float NFA_R(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& w, float s, float card_min_rs){
     float my_rho = rho(im, contour, s);
     float l      = contour.size();

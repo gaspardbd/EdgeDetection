@@ -26,7 +26,7 @@ float H_c(float mu, Image<double>& hist){
     return ( hist({0, 360}) - hist({0, (int)mu}) )/ ( hist({0, 360}) - hist({0, 0}) );
 }
 
-std::vector< std::vector<LsPoint> > DMM(Image<byte>& u, double epsilon) {
+std::vector< std::vector<LsPoint> > DMM_MCB(Image<byte>& u, double epsilon) {
     LsTree tree(u.data(), u.width(), u.height());
     std::vector< std::vector<LsPoint> > Sres;  // Initialize the set of meaningful boundaries to be empty
     int Nll = tree.iNbShapes;  // Compute the number of leaves in the FLST tree
@@ -202,10 +202,6 @@ std::vector< std::vector<LsPoint> > DMM_MCRB(Image<byte>& u, double epsilon, flo
             min_gradient_magnitude = std::min(min_gradient_magnitude, gradient_magnitude_at_point);
         }
 
-
-
-
-
         // Compute the normalized false alarm rate for the curve
         double nfaC = (double)Nll * pow(H_s(min_r, hist_r), l/(2.0)) * pow(H_c((int) min_gradient_magnitude, hist_g), l/2.0);;
         // If the normalized false alarm rate is less than the threshold epsilon, then add the curve to the set of meaningful boundaries
@@ -217,3 +213,5 @@ std::vector< std::vector<LsPoint> > DMM_MCRB(Image<byte>& u, double epsilon, flo
 
     return Sres;
 }
+
+
