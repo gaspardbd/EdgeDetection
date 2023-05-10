@@ -178,7 +178,7 @@ int main(int argc, char* argv[]) {
 
     int K=100;
 
-    TMA(im, 1e-5, K, true);
+    TMA(im, 1e-40, K, true);
 
     endGraphics();
     return 0;
