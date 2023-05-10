@@ -51,7 +51,7 @@ int main(int argc, char* argv[]) {
     openWindow(im.width()+1, im.height()+1);
 
 
-    float epsilon = 1e-30;
+    float epsilon = 1e-200;
     std::cout<<"go for DMM-MCB"<<std::endl;
     std::cout<<"epsilon: "<<epsilon<<std::endl;
     std::vector< std::vector<LsPoint> > res = DMM_MCB(im, 1e-30);
