@@ -50,14 +50,28 @@ int main(int argc, char* argv[]) {
     }
     openWindow(im.width()+1, im.height()+1);
 
-
-    float epsilon = 1e-200;
+    //display(im);
+#if 1
+    double epsilon = 1e-03;
     std::cout<<"go for DMM-MCB"<<std::endl;
     std::cout<<"epsilon: "<<epsilon<<std::endl;
-    std::vector< std::vector<LsPoint> > res = DMM_MCB(im, 1e-30);
+    std::vector< std::vector<LsPoint> > res = DMM_MCB(im, epsilon);
     std::cout<<"terminé"<<std::endl;
     std::cout<<"meaningful shapes: "<<res.size()<<std::endl;
     display_shapes(res);
+#else
+    /*LsTree tree(im.data(), im.width(), im.height());
+    int r;
+    std::vector< std::vector<LsPoint> > Sres;
+    for(int i=0; i<tree.iNbShapes; i++){
+        r = rand()%6;
+        if(r==5){
+            Sres.push_back(tree.shapes[i].contour);
+        }
+    }
+    display_shapes(Sres);*/
+#endif
+
 
     endGraphics();
     return 0;

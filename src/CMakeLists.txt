@@ -27,13 +27,9 @@ if(Imagine_FOUND)
   ImagineUseModules(boundaries Images)
   target_link_libraries(boundaries Shape)
 
-  add_executable(DMM projet/main_dmm.cpp projet/tools.h projet/tools.cpp projet/tools_dmm.h projet/tools_dmm.cpp)
-  ImagineUseModules(DMM Images)
-  target_link_libraries(DMM Shape)
-
-  add_executable(TMA-MCB projet/main_tma.cpp projet/tools.h projet/tools.cpp)
-  ImagineUseModules(TMA-MCB Images)
-  target_link_libraries(TMA-MCB Shape)
+  #add_executable(DMM projet/main_dmm.cpp projet/tools.h projet/tools.cpp projet/tools_dmm.h projet/tools_dmm.cpp)
+  #ImagineUseModules(DMM Images)
+  #target_link_libraries(DMM Shape)
 
   add_executable(DMM-MCB projet/main_dmmmcb.cpp projet/tools.h projet/tools.cpp projet/tools_dmm.h projet/tools_dmm.cpp)
   ImagineUseModules(DMM-MCB Images)
@@ -46,4 +42,16 @@ if(Imagine_FOUND)
   add_executable(DMM-MCRB projet/main_dmmmcrb.cpp projet/tools.h projet/tools.cpp projet/tools_dmm.h projet/tools_dmm.cpp)
   ImagineUseModules(DMM-MCRB Images)
   target_link_libraries(DMM-MCRB Shape)
+
+  add_executable(TMA-MCB projet/main_tmamcb.cpp projet/tools.h projet/tools.cpp)
+  ImagineUseModules(TMA-MCB Images)
+  target_link_libraries(TMA-MCB Shape)
+
+  add_executable(TMA-MRB projet/main_tmamrb.cpp projet/tools.h projet/tools.cpp)
+  ImagineUseModules(TMA-MRB Images)
+  target_link_libraries(TMA-MRB Shape)
+
+  add_executable(TMA-MCRB projet/main_tmamcrb.cpp projet/tools.h projet/tools.cpp)
+  ImagineUseModules(TMA-MCRB Images)
+  target_link_libraries(TMA-MCRB Shape)
 endif()

@@ -27,35 +27,8 @@
 #include "tools.h"
 using namespace Imagine;
 
-void TMA_MCB(Image<byte> im, float epsilon, int K, bool display){
-    LsTree tree(im.data(), im.width(), im.height());
-    std::cout << "TMA-MCB en cours" << std::endl;
-    std::cout << "Shapes: " << tree.iNbShapes << std::endl;
-
-    std::vector<float> v;
-    init_H(im, v);
-    float min_grad_im = v[0];
-    float card_min_grad = card(v, min_grad_im);
-
-    std::vector<LsShape> meaningful_shapes;
-
-    for(int i=0; i<tree.iNbShapes; i++){
-        float my_nfak = nfak(tree.shapes[i].contour, tree.iNbShapes, im, v, K, card_min_grad);
-        if(my_nfak<epsilon){ //meaningful curve
-            LsShape s = tree.shapes[i];
-            meaningful_shapes.push_back(tree.shapes[i]);
-            std::cout<<i<<" "<<my_nfak<<std::endl;
-
-            if(display){
-                Color col = (s.type==LsShape::INF) ? BLACK : BLACK;
-                std::vector<LsPoint>::iterator it, end=s.contour.end();
-                for(it=s.contour.begin(); it!=end; ++it)
-                    drawPoint(it->x, it->y, col);
-                noRefreshEnd();
-            }
-        }
-    }
-    std::cout<<meaningful_shapes.size()<<std::endl;
+float H_s(float r, Image<double>& hist){
+    return ( hist({0, 99}) - hist({0, std::min(99, (int)(r*100))}) )/ ( hist({0, 99}) - hist({0, 0}) );
 }
 
 double gradient_magnitude(Image<byte>& im, const Coords<2> p){
@@ -87,79 +60,79 @@ float new_H_c(float mu, Image<double>& hist){
     return ( hist({0, 360}) - hist({0, (int)mu}) )/ ( hist({0, 360}) - hist({0, 0}) );
 }
 
-double emilien(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, float K, Image<double>& hist){
+double nfakr(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, float K_s, float s, Image<double>& hist_s){
     int   n   = contour.size(); //taille tableau=longueur chemin
     int   l   = n;
 
-    std::vector<double> mu;
-
-    FVector<double, 2> grad;
     int x, y;
+    std::vector<double> pho;
+    double r;
     for(int i=0; i<l; i++){
         x = contour[i].x;
         y = contour[i].y;
         if(x < im.width() and y < im.height()){
-            grad = gradient(im, {x, y});
+            r = rs(contour, s, contour[i], i);
         }else{
-            grad = {0.0, 0.0};
+            r = 2;
         }
-        mu.push_back(sqrt(pow(grad.x(), 2)+pow(grad.y(), 2)));
+        pho.push_back(r);
     }
-    std::sort(mu.begin(), mu.end());
+    std::sort(pho.begin(), pho.end());
 
-    double min_b = +INFINITY;
-    double temp_b;
-    for(int k=0; k<K and k<n; k++){
-        temp_b = b_tilde(l/2, l/2 - k*l/(2*n), new_H_c(mu[k], hist));
-        if(temp_b < min_b){
-            min_b = temp_b;
+    double min_b_s = +INFINITY;
+    double temp_b_s;
+    for(int k=0; k<K_s and k<n; k++){
+        temp_b_s = b_tilde(l/(2*s), l/(2*s) - k*l/(2*n*s), H_s(pho[k], hist_s));
+        if(temp_b_s < min_b_s){
+            min_b_s = temp_b_s;
         }
     }
-    return Nll*K*min_b;
+
+    return Nll*K_s*min_b_s;
 }
 
-void TMA(Image<byte> u, double epsilon, int K, bool display){
+
+
+void TMA_MRB(Image<byte> u, double epsilon, int Ks, float s, bool display){
     LsTree tree(u.data(), u.width(), u.height());
     std::cout << "TMA-MCB en cours" << std::endl;
     std::cout << "Shapes: " << tree.iNbShapes << std::endl;
 
-    Image<float> u_gradient_magnitude;
-    u_gradient_magnitude = im_gradient_magnitude(u);
-
-    // Compute the tail histogram of the gradient magnitude
-    Image<double> hist(1, 361);
-    hist.fill(0);
-    for (int x = 0; x < u.width(); x++) {
-        for (int y = 0; y < u.height(); y++) {
-            int bin = (int)u_gradient_magnitude({x, y});
-            hist(0, bin)++;
+    // Compute the tail histogram of regularity
+    Image<double> hist_reg(1, 100);
+    float r;
+    for(int i=0; i<tree.iNbShapes; i++){
+        for(int j=0; j<tree.shapes[i].contour.size(); j++){
+            r = rs(tree.shapes[i].contour, s, tree.shapes[i].contour[j], j);
+            if(r>0){
+                hist_reg(0, std::min(99, (int)(r*100)))++;
+            }
         }
     }
     float cumul = 0;
-    for(int i=0; i<361; i++){
-        cumul += hist({0, i});
-        hist(0, i) = cumul;
+    for(int i=0; i<100; i++){
+        cumul += hist_reg({0, i});
+        hist_reg({0, i}) = cumul;
     }
 
     std::vector<LsShape> meaningful_shapes;
 
     for(int i=0; i<tree.iNbShapes; i++){
-        double my_nfak = emilien(tree.shapes[i].contour, tree.iNbShapes, u, K, hist);
-        if(my_nfak<epsilon and my_nfak>0){ //meaningful curve
-            LsShape s = tree.shapes[i];
+        double my_nfakr = nfakr(tree.shapes[i].contour, tree.iNbShapes, u, Ks, s, hist_reg);
+        if(my_nfakr<epsilon and my_nfakr>0){ //meaningful curve
+            LsShape shape = tree.shapes[i];
             meaningful_shapes.push_back(tree.shapes[i]);
-            std::cout<<i<<" "<<my_nfak<<std::endl;
 
             if(display){
-                Color col = (s.type==LsShape::INF) ? BLACK : BLACK;
-                std::vector<LsPoint>::iterator it, end=s.contour.end();
-                for(it=s.contour.begin(); it!=end; ++it)
+                Color col = (shape.type==LsShape::INF) ? BLACK : BLACK;
+                std::vector<LsPoint>::iterator it, end=shape.contour.end();
+                for(it=shape.contour.begin(); it!=end; ++it)
                     drawPoint(it->x, it->y, col);
                 noRefreshEnd();
             }
         }
     }
-    std::cout<<meaningful_shapes.size()<<std::endl;
+    std::cout<<"nb meaningful shapes: "<<meaningful_shapes.size()<<std::endl;
 }
 
 
@@ -176,9 +149,13 @@ int main(int argc, char* argv[]) {
     openWindow(im.width()+1, im.height()+1);
     //display(im);
 
-    int K=100;
+    std::cout<<"go for TMA-MRB"<<std::endl;
 
-    TMA(im, 1e-40, K, true);
+    int Ks=100;
+    float s = 10;
+    float epsilon = 1e-20;
+
+    TMA_MRB(im, epsilon, Ks, s, true);
 
     endGraphics();
     return 0;

@@ -51,8 +51,8 @@ int main(int argc, char* argv[]) {
     openWindow(im.width()+1, im.height()+1);
 
 
-    float epsilon   = 1e-20;
-    float s         = 10;
+    float epsilon   = 1e-15;
+    float s         = 8;
     std::cout<<"go for DMM-MCRB"<<std::endl;
     std::cout<<"epsilon: "<<epsilon<<std::endl;
     std::vector< std::vector<LsPoint> > res = DMM_MCRB(im, epsilon, s);

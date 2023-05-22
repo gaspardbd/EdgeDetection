@@ -70,10 +70,8 @@ std::vector< std::vector<LsPoint> > DMM_MCB(Image<byte>& u, double epsilon) {
         // Compute the normalized false alarm rate for the curve
         double nfaC = (double)Nll * pow(H_c((int) min_gradient_magnitude, hist), l/2.0);
         // If the normalized false alarm rate is less than the threshold epsilon, then add the curve to the set of meaningful boundaries
-
         if (nfaC < epsilon) {
             Sres.push_back(tree.shapes[i].contour);
-
         }
     }
 

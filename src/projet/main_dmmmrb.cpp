@@ -52,10 +52,10 @@ int main(int argc, char* argv[]) {
 
 
     float epsilon = 1e-10;
-    float s       = 5;
+    float s       = 15;
     std::cout<<"go for DMM-MRB"<<std::endl;
     std::cout<<"epsilon: "<<epsilon<<std::endl;
-    std::vector< std::vector<LsPoint> > res = DMM_MRB(im, epsilon, 10);
+    std::vector< std::vector<LsPoint> > res = DMM_MRB(im, epsilon, s);
     std::cout<<"terminé"<<std::endl;
     std::cout<<"meaningful shapes: "<<res.size()<<std::endl;
     display_shapes(res);
