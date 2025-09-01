@@ -111,15 +111,6 @@ float min_grad(Image<byte> im, std::vector<LsPoint> courbe){ //trouve le minimum
     return min_du;
 }
 
-/*float lenght(const std::vector<LsPoint>& contour){//NE SERT A RIEN car on avance jamais en diagonale
-    float l=0.0;
-    int n = contour.size();
-    for(int i=1; i<=n; i++){ // <= car c'est une courbe FERMEE, donc on compte aussi la fin, d'ou le modulo
-        l+= norme2(contour[i%n]-contour[i-1]);
-    }
-    return l;
-}*/
-
 float nfac(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, float card_min_grad){
     int   l   = contour.size();
     float min = min_grad(im, contour);
@@ -287,18 +278,3 @@ float rho(Image<byte> im, std::vector<LsPoint> courbe, float s){
 
     return min_rs;
 }
-
-
-/*float NFA_R(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& w, float s, float card_min_rs){
-    float my_rho = rho(im, contour, s);
-    float l      = contour.size();
-    return Nll*pow(H_c(w, my_rho, card_min_rs), l/(2*s));
-}
-
-float NFA_CR(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, const std::vector<float>& v, const std::vector<float>& w, float s, float card_min_grad, float card_min_rs){ //definition (15)
-    float my_rho = rho(im, contour, s);
-    float my_mu  = mu(im, contour);
-    float l      = contour.size();
-    return Nll*std::max(pow(H_c(v, my_mu, card_min_grad), l/2 ),
-                        pow(H_s(w, my_rho, card_min_rs) , l/s));
-}*/

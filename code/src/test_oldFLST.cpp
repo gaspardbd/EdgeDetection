@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: MPL-2.0+
- * @file main.cpp
- * @brief Tree extraction and visual exploration, requiring Imagine library.
+ * @file test_oldFLST.cpp
+ * @brief Tree extraction with the old classical FLST, just for comparison.
  * @author Pascal Monasse <monasse@imagine.enpc.fr>
  *
  * Copyright (c) 2018 Pascal Monasse
@@ -21,47 +21,39 @@
  * along with this program. If not, see <https://www.mozilla.org/en-US/MPL/2.0/>
  */
 
-#include <Imagine/Images.h>
-#include "../tree.h"
+#include "libImage/image_io.hpp"
+#include "ClassicalFLST/oldFlst.h"
+#include <cstdlib>
 #include <iostream>
-#include "tools.h"
-#include "tools_dmm.h"
-using namespace Imagine;
-
-void display_shapes(std::vector< std::vector<LsPoint> >& Sres){
-    for(int i=0; i<Sres.size(); i++){
-        Color col = BLACK;
-        std::vector<LsPoint>::iterator it, end=Sres[i].end();
-        for(it=Sres[i].begin(); it!=end; ++it)
-            drawPoint(it->x, it->y, col);
-        noRefreshEnd();
-    }
-}
 
 int main(int argc, char* argv[]) {
     if(argc!=2) {
         std::cerr << "Usage: " << argv[0] << " imageFile" << std::endl;
         return 1;
     }
-    Image<byte> im;
-    if(! load(im, argv[1])) {
+    Image<unsigned char> im;
+    if(! libs::ReadImage(argv[1], &im)) {
         std::cerr << "Error loading image " << argv[1] << std::endl;
         return 1;
     }
-    openWindow(im.width()+1, im.height()+1);
 
+    long int TV=0;
+    for(int i=0; i<im.Height(); i++)
+        for(int j=0; j+1<im.Width(); j++)
+            TV += abs(im(i,j)-im(i,j+1));
+    for(int i=0; i+1<im.Height(); i++)
+        for(int j=0; j<im.Width(); j++)
+            TV += abs(im(i,j)-im(i+1,j));
 
-    float epsilon   = 1e-15;
-    float s         = 8;
-    std::cout<<"go for DMM-MCRB"<<std::endl;
-    std::cout<<"epsilon: "<<epsilon<<std::endl;
-    std::vector< std::vector<LsPoint> > res = DMM_MCRB(im, epsilon, s);
-    std::cout<<"terminé"<<std::endl;
-    std::cout<<"meaningful shapes: "<<res.size()<<std::endl;
-    display_shapes(res);
+    cimage in = {im.Width(), im.Height(), im.data()};
+    LsTree& tree = *ls_new_tree();
+    fllt(0,0, &in, &tree);
+    //    LsTree tree(im.data(), im.Width(), im.Height());
+    std::cout << "Shapes: " << tree.iNbShapes << " "
+              << "Mem: " << (tree.iNbShapes*sizeof(LsShape)+tree.nrow*tree.ncol*sizeof(LsShape*))/1024/1024 <<  "MB ";
 
-    endGraphics();
+    std::cout << "TV: " << TV << std::endl;
+
+    delete &tree;
     return 0;
 }
-
-

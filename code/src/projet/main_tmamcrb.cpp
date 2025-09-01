@@ -100,7 +100,6 @@ void TMA(Image<byte> u, double epsilon, int K, bool display){
     Image<float> u_gradient_magnitude;
     u_gradient_magnitude = im_gradient_magnitude(u);
 
-    // Compute the tail histogram of the gradient magnitude
     Image<double> hist(1, 361);
     hist.fill(0);
     for (int x = 0; x < u.width(); x++) {
@@ -191,13 +190,12 @@ double nfakcr(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, floa
 
 void TMA_MCRB(Image<byte> u, double epsilon, int Kc, int Ks, float s, bool display){
     LsTree tree(u.data(), u.width(), u.height());
-    std::cout << "TMA-MCB en cours" << std::endl;
+    std::cout << "TMA-MCRB en cours" << std::endl;
     std::cout << "Shapes: " << tree.iNbShapes << std::endl;
 
     Image<float> u_gradient_magnitude;
     u_gradient_magnitude = im_gradient_magnitude(u);
 
-    // Compute the tail histogram of the gradient magnitude
     Image<double> hist_grad(1, 361);
     hist_grad.fill(0);
     for (int x = 0; x < u.width(); x++) {
@@ -212,7 +210,6 @@ void TMA_MCRB(Image<byte> u, double epsilon, int Kc, int Ks, float s, bool displ
         hist_grad(0, i) = cumul;
     }
 
-    // Compute the tail histogram of regularity
     Image<double> hist_reg(1, 100);
     float r;
     for(int i=0; i<tree.iNbShapes; i++){
@@ -262,10 +259,10 @@ int main(int argc, char* argv[]) {
     openWindow(im.width()+1, im.height()+1);
     //display(im);
 
-    int Kc = 100;
-    int Ks = 20;
-    float s = 8;
-    float epsilon = 1e-3;
+    int Kc = 80;
+    int Ks = 80;
+    float s = 6;
+    double epsilon = 1e-30;
 
     TMA_MCRB(im, epsilon, Kc, Ks, s, true);
 

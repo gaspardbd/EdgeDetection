@@ -95,10 +95,9 @@ double nfakr(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, float
 
 void TMA_MRB(Image<byte> u, double epsilon, int Ks, float s, bool display){
     LsTree tree(u.data(), u.width(), u.height());
-    std::cout << "TMA-MCB en cours" << std::endl;
+    std::cout << "TMA-MRB en cours" << std::endl;
     std::cout << "Shapes: " << tree.iNbShapes << std::endl;
 
-    // Compute the tail histogram of regularity
     Image<double> hist_reg(1, 100);
     float r;
     for(int i=0; i<tree.iNbShapes; i++){
@@ -147,14 +146,10 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     openWindow(im.width()+1, im.height()+1);
-    //display(im);
 
-    std::cout<<"go for TMA-MRB"<<std::endl;
-
-    int Ks=100;
-    float s = 10;
-    float epsilon = 1e-20;
-
+    int   Ks         = 20;
+    float s          =  5;
+    double epsilon   = 1e-20;
     TMA_MRB(im, epsilon, Ks, s, true);
 
     endGraphics();

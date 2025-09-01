@@ -27,37 +27,6 @@
 #include "tools.h"
 using namespace Imagine;
 
-void TMA_MCB(Image<byte> im, float epsilon, int K, bool display){
-    LsTree tree(im.data(), im.width(), im.height());
-    std::cout << "TMA-MCB en cours" << std::endl;
-    std::cout << "Shapes: " << tree.iNbShapes << std::endl;
-
-    std::vector<float> v;
-    init_H(im, v);
-    float min_grad_im = v[0];
-    float card_min_grad = card(v, min_grad_im);
-
-    std::vector<LsShape> meaningful_shapes;
-
-    for(int i=0; i<tree.iNbShapes; i++){
-        float my_nfak = nfak(tree.shapes[i].contour, tree.iNbShapes, im, v, K, card_min_grad);
-        if(my_nfak<epsilon){ //meaningful curve
-            LsShape s = tree.shapes[i];
-            meaningful_shapes.push_back(tree.shapes[i]);
-            std::cout<<i<<" "<<my_nfak<<std::endl;
-
-            if(display){
-                Color col = (s.type==LsShape::INF) ? BLACK : BLACK;
-                std::vector<LsPoint>::iterator it, end=s.contour.end();
-                for(it=s.contour.begin(); it!=end; ++it)
-                    drawPoint(it->x, it->y, col);
-                noRefreshEnd();
-            }
-        }
-    }
-    std::cout<<meaningful_shapes.size()<<std::endl;
-}
-
 double gradient_magnitude(Image<byte>& im, const Coords<2> p){
     FVector<float, 2> grad = gradient(im, p);
     return pow(pow(grad.x(), 2) + pow(grad.y(), 2), 1.0/2.0);
@@ -118,7 +87,7 @@ double nfak(const std::vector<LsPoint>& contour, int Nll, Image<byte> im, float 
     return Nll*K*min_b;
 }
 
-void TMA(Image<byte> u, double epsilon, int K, bool display){
+void TMA_MCB(Image<byte> u, double epsilon, int K, bool display){
     LsTree tree(u.data(), u.width(), u.height());
     std::cout << "TMA-MCB en cours" << std::endl;
     std::cout << "Shapes: " << tree.iNbShapes << std::endl;
@@ -126,7 +95,6 @@ void TMA(Image<byte> u, double epsilon, int K, bool display){
     Image<float> u_gradient_magnitude;
     u_gradient_magnitude = im_gradient_magnitude(u);
 
-    // Compute the tail histogram of the gradient magnitude
     Image<double> hist(1, 361);
     hist.fill(0);
     for (int x = 0; x < u.width(); x++) {
@@ -173,12 +141,11 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     openWindow(im.width()+1, im.height()+1);
-    display(im);
 
     int K=5;
     double epsilon = 1e-40;
 
-    //TMA(im, epsilon, K, true);
+    TMA_MCB(im, epsilon, K, true);
 
     endGraphics();
     return 0;
